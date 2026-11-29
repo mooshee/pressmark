@@ -172,6 +172,11 @@ pub async fn rate_limit_middleware(
         || path == "/sitemap.xml"
         || path == "/sitemap"
         || path == "/sitemap/"
+        || path == "/guides"
+        || path.starts_with("/guides/")
+        || path == "/assets/pressmark-og-1200x630.png"
+        || path == "/assets/pressmark-walkthrough.mp4"
+        || path == "/assets/pressmark-walkthrough.vtt"
         || path == "/site-map"
         || path == "/site-map/"
         || path == "/sitemap_index.xml"

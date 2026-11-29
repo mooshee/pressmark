@@ -10,7 +10,6 @@ use axum::extract::{Path, Query, State};
 use axum::http::{header, HeaderMap, StatusCode};
 use axum::response::{Html, IntoResponse, Redirect, Response};
 use serde::Deserialize;
-use std::collections::BTreeSet;
 use std::sync::Arc;
 
 const STUDIO_HTML: &str = include_str!("../static/index.html");
@@ -21,6 +20,9 @@ const PRIVACY_HTML_FALLBACK: &str = include_str!("../static/privacy.html");
 const ROBOTS_TXT: &str = include_str!("../static/robots.txt");
 const ICON_SVG: &[u8] = include_bytes!("../assets/icon.svg");
 const ICON_512_PNG: &[u8] = include_bytes!("../assets/icon-512.png");
+const OG_1200X630_PNG: &[u8] = include_bytes!("../static/assets/pressmark-og-1200x630.png");
+const WALKTHROUGH_MP4: &[u8] = include_bytes!("../static/assets/pressmark-walkthrough.mp4");
+const WALKTHROUGH_VTT: &str = include_str!("../static/assets/pressmark-walkthrough.vtt");
 
 #[derive(Debug, Default, Deserialize)]
 pub struct TemplatePageQuery {
@@ -175,11 +177,14 @@ pub fn render_seo_shell(
   <meta property="og:url" content="{canonical_url}">
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{description}">
-  <meta property="og:image" content="https://pressmark.dev/assets/hero.jpg">
+  <meta property="og:image" content="https://pressmark.dev/assets/pressmark-og-1200x630.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:site_name" content="Pressmark">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{title}">
   <meta name="twitter:description" content="{description}">
+  <meta name="twitter:image" content="https://pressmark.dev/assets/pressmark-og-1200x630.png">
   <link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
   <link rel="apple-touch-icon" href="/assets/icon-512.png">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-4ZM1ZEHH43"></script>
@@ -191,13 +196,14 @@ pub fn render_seo_shell(
   <header class="pm-nav">
     <div class="pm-nav-inner">
       <a href="/" class="pm-brand">
-        <img src="/assets/icon.svg" alt="Pressmark">
+        <img src="/assets/icon.svg" alt="" aria-hidden="true">
         <span>Pressmark</span>
       </a>
       <nav class="pm-links" aria-label="Main navigation">
         <a href="/"{nav_studio}>Studio</a>
         <a href="/templates"{nav_templates}>Templates</a>
         <a href="/calculators"{nav_calculators}>Calculators</a>
+        <a href="/guides"{nav_guides}>Guides</a>
         <a href="/pricing"{nav_pricing}>Pricing</a>
         <a href="/docs"{nav_docs}>API &amp; MCP</a>
         <a href="/" class="pm-btn pm-btn-primary">Open Studio</a>
@@ -213,11 +219,18 @@ pub fn render_seo_shell(
       <div class="pm-links">
         <a href="/templates">57 Templates</a>
         <a href="/calculators">Calculators</a>
+        <a href="/guides">Guides</a>
         <a href="/pricing">Pricing</a>
         <a href="/docs">Docs</a>
+        <a href="/sitemap">Sitemap</a>
+        <a href="/sitemap.xml">XML Sitemap</a>
         <a href="/privacy">Privacy</a>
         <a href="/terms">Terms</a>
         <a href="/feedback">Feedback</a>
+        <a href="https://www.linkedin.com/company/mooshworks/" rel="noopener">LinkedIn</a>
+        <a href="https://www.youtube.com/channel/UCTyt2ydOqCp0IyqEM3DtmIg" rel="noopener">YouTube</a>
+        <a href="https://github.com/mooshee/pressmark" rel="noopener">GitHub</a>
+        <a href="https://www.facebook.com/mooshworks/" rel="noopener">Facebook</a>
       </div>
     </div>
   </footer>
@@ -231,6 +244,7 @@ pub fn render_seo_shell(
         nav_studio = nav_cls("studio"),
         nav_templates = nav_cls("templates"),
         nav_calculators = nav_cls("calculators"),
+        nav_guides = nav_cls("guides"),
         nav_pricing = nav_cls("pricing"),
         nav_docs = nav_cls("docs"),
         body_html = body_html
@@ -286,6 +300,39 @@ pub async fn handle_icon_512_png() -> impl IntoResponse {
             (header::CACHE_CONTROL, "public, max-age=86400"),
         ],
         ICON_512_PNG,
+    )
+}
+
+pub async fn handle_og_image_png() -> impl IntoResponse {
+    (
+        StatusCode::OK,
+        [
+            (header::CONTENT_TYPE, "image/png"),
+            (header::CACHE_CONTROL, "public, max-age=86400"),
+        ],
+        OG_1200X630_PNG,
+    )
+}
+
+pub async fn handle_walkthrough_mp4() -> impl IntoResponse {
+    (
+        StatusCode::OK,
+        [
+            (header::CONTENT_TYPE, "video/mp4"),
+            (header::CACHE_CONTROL, "public, max-age=86400"),
+        ],
+        WALKTHROUGH_MP4,
+    )
+}
+
+pub async fn handle_walkthrough_vtt() -> impl IntoResponse {
+    (
+        StatusCode::OK,
+        [
+            (header::CONTENT_TYPE, "text/vtt; charset=utf-8"),
+            (header::CACHE_CONTROL, "public, max-age=86400"),
+        ],
+        WALKTHROUGH_VTT,
     )
 }
 
@@ -699,7 +746,7 @@ pub async fn handle_template_landing(
                 "<div class=\"studio-help\"><a href=\"/feedback\">Give feedback</a>",
             )
             .replace(
-                "<title>Pressmark · Invoices, agreements and documents</title>",
+                "<title>Pressmark — Vector PDF Invoice, Lease &amp; Agreement Studio</title>",
                 &format!("<title>{}</title>", html_escape(&seo_title)),
             )
             .replace(
@@ -715,7 +762,7 @@ pub async fn handle_template_landing(
                 &format!("<meta property=\"og:url\" content=\"{}\">", html_escape(&canonical_url)),
             )
             .replace(
-                "<meta property=\"og:title\" content=\"Pressmark · Invoices, agreements and documents\">",
+                "<meta property=\"og:title\" content=\"Pressmark — Vector PDF Invoice, Lease &amp; Agreement Studio\">",
                 &format!("<meta property=\"og:title\" content=\"{}\">", html_escape(&seo_title)),
             )
             .replace(
@@ -847,50 +894,17 @@ pub async fn handle_sitemap() -> impl IntoResponse {
     let mut xml = String::with_capacity(49152);
     xml.push_str("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
     xml.push_str("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
-    for (path, freq, prio) in [
-        ("/", "daily", "1.0"),
-        ("/templates", "weekly", "0.9"),
-        ("/calculators", "weekly", "0.9"),
-        ("/calculators/security-deposit-return", "weekly", "0.9"),
-        ("/calculators/rent-increase-notice", "weekly", "0.9"),
-        ("/calculators/commercial-nnn-lease", "weekly", "0.9"),
-        ("/calculators/late-fee-invoice", "weekly", "0.9"),
-        ("/pricing", "weekly", "0.9"),
-        ("/docs", "weekly", "0.8"),
-        ("/privacy", "monthly", "0.5"),
-        ("/terms", "monthly", "0.5"),
-    ] {
+    for path in crate::seo_guides::all_sitemap_paths() {
+        let (freq, prio) = match path.as_str() {
+            "/" => ("daily", "1.0"),
+            "/templates" | "/calculators" | "/guides" | "/pricing" => ("weekly", "0.9"),
+            p if p.starts_with("/calculators/") || p.starts_with("/guides/") => ("weekly", "0.9"),
+            "/docs" | "/sitemap" => ("weekly", "0.8"),
+            "/privacy" | "/terms" => ("monthly", "0.5"),
+            _ => ("weekly", "0.8"),
+        };
         xml.push_str(&format!(
             "  <url><loc>https://pressmark.dev{path}</loc><changefreq>{freq}</changefreq><priority>{prio}</priority></url>\n"
-        ));
-    }
-
-    let mut template_slugs = BTreeSet::new();
-    for item in DocumentType::all() {
-        template_slugs.insert(item.url_slug().to_string());
-    }
-    for sp in all_state_lease_profiles() {
-        for suf in [
-            "residential-lease",
-            "security-deposit-disposition",
-            "rent-increase-notice",
-            "notice-to-vacate",
-        ] {
-            template_slugs.insert(format!("{}-{}", sp.slug, suf));
-        }
-    }
-    for extra_slug in [
-        "florida-eviction-notice",
-        "texas-quitclaim-deed",
-        "new-york-room-rental-lease",
-        "california-eviction-notice",
-        "tennessee-property-deed",
-    ] {
-        template_slugs.insert(extra_slug.to_string());
-    }
-    for slug in template_slugs {
-        xml.push_str(&format!(
-            "  <url><loc>https://pressmark.dev/templates/{slug}</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>\n"
         ));
     }
     xml.push_str("</urlset>\n");
@@ -911,6 +925,8 @@ pub async fn handle_llms_txt() -> impl IntoResponse {
         "- [Interactive Studio](https://pressmark.dev/): Design, preview, and export 57 business, billing, legal, and real estate document types.".to_string(),
         "- [Templates Catalog](https://pressmark.dev/templates): 57 templates and 51 state statutory lease guides.".to_string(),
         "- [Statutory Calculators](https://pressmark.dev/calculators): Deposit return, rent increase, NNN lease, and late-fee invoice calculators with direct PDF export.".to_string(),
+        "- [Document & API Guides](https://pressmark.dev/guides): Practical guides for security deposit return letters, triple-net (NNN) leases, NDAs, and PDF invoice APIs.".to_string(),
+        "- [HTML Sitemap](https://pressmark.dev/sitemap): Complete link directory for all templates, state leases, calculators, and guides.".to_string(),
         "- [Remote MCP Endpoint](https://pressmark.dev/mcp): Streamable HTTP MCP server (`io.github.mooshee/pressmark`) with seven tools: `generate_document`, `preview_document`, `calculate_totals`, `convert_document`, `record_payment`, `submit_feedback`, and `get_feedback_status`.".to_string(),
         "- [OpenAPI 3.1 Specification](https://pressmark.dev/api/v1/openapi.json): REST API schema for `/api/v1/generate`, `/api/v1/preview`, `/api/v1/share`, `/api/v1/templates`, `/api/v1/states`, and `/api/v1/pricing`.".to_string(),
         "- [Pricing & Unlock Passes](https://pressmark.dev/pricing): Free community tier, $2.99 Single Document Pass, $9.99 5-Document Pack, and $15/mo Solo Pro.".to_string(),

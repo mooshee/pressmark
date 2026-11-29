@@ -150,16 +150,24 @@ pub async fn submit(
     if !valid_origin(&headers, &state.base_url) {
         return private_response(StatusCode::FORBIDDEN, json!({"error":"origin_rejected"}));
     }
-    // A hidden field catches simple form spam without making agents solve a CAPTCHA.
-    if input
-        .get("website")
-        .and_then(Value::as_str)
-        .is_some_and(|v| !v.is_empty())
-    {
+    // Hidden honeypot fields and minimum elapsed dwell time catch automated form spam without making agents solve a CAPTCHA.
+    let trap_filled = ["website", "website_url_hp"].iter().any(|field| {
+        input
+            .get(*field)
+            .and_then(Value::as_str)
+            .is_some_and(|v| !v.trim().is_empty())
+    });
+    let too_fast = input
+        .get("submitted_after_ms")
+        .and_then(Value::as_u64)
+        .is_some_and(|ms| ms < 300);
+    if trap_filled || too_fast {
         return private_response(StatusCode::BAD_REQUEST, json!({"error":"invalid_feedback"}));
     }
     if let Some(obj) = input.as_object_mut() {
         obj.remove("website");
+        obj.remove("website_url_hp");
+        obj.remove("submitted_after_ms");
     }
     match &state.feedback {
         Some(client) => {

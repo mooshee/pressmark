@@ -834,6 +834,8 @@ fn is_chatgpt_oauth_configured() -> bool {
 pub struct EmailLoginRequest {
     pub email: String,
     pub name: Option<String>,
+    #[serde(default)]
+    pub website_url_hp: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -1075,6 +1077,18 @@ pub async fn handle_email_login(
     Json(payload): Json<EmailLoginRequest>,
 ) -> impl IntoResponse {
     let oauth_ok = is_chatgpt_oauth_configured();
+    if payload
+        .website_url_hp
+        .as_deref()
+        .is_some_and(|v| !v.trim().is_empty())
+    {
+        return (
+            StatusCode::BAD_REQUEST,
+            HeaderMap::new(),
+            Json(serde_json::json!({ "error": "Invalid request" })),
+        )
+            .into_response();
+    }
     if payload.email.trim().is_empty() || !payload.email.contains('@') {
         return (
             StatusCode::BAD_REQUEST,

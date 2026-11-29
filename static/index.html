@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pressmark · Invoices, agreements and documents</title>
+  <title>Pressmark — Vector PDF Invoice, Lease &amp; Agreement Studio</title>
   <meta name="description" content="Create invoices, agreements and business documents. Add your details, choose a design, and review your document with a live preview before exporting.">
   <meta name="keywords" content="vector document engine, invoice generator, pdf invoice, rust pdf, commercial lease agreement, stripe payment link qr, chatgpt document plugin, model context protocol, mcp server">
   <meta name="author" content="Daniel Hallman">
@@ -13,17 +13,20 @@
   <!-- OpenGraph Metadata -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://pressmark.dev/">
-  <meta property="og:title" content="Pressmark · Invoices, agreements and documents">
+  <meta property="og:title" content="Pressmark — Vector PDF Invoice, Lease &amp; Agreement Studio">
   <meta property="og:description" content="Create your document, add your details, and review every page before exporting.">
-  <meta property="og:image" content="https://pressmark.dev/assets/hero.jpg">
+  <meta property="og:image" content="https://pressmark.dev/assets/pressmark-og-1200x630.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Pressmark vector PDF invoice, NDA, and 50-state lease studio preview">
   <meta property="og:site_name" content="Pressmark">
 
   <!-- Twitter Card Metadata -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@pressmark">
-  <meta name="twitter:title" content="Pressmark · Invoices, agreements and documents">
+  <meta name="twitter:title" content="Pressmark — Vector PDF Invoice, Lease &amp; Agreement Studio">
   <meta name="twitter:description" content="Create your document, add your details, and review every page before exporting.">
-  <meta name="twitter:image" content="https://pressmark.dev/assets/hero.jpg">
+  <meta name="twitter:image" content="https://pressmark.dev/assets/pressmark-og-1200x630.png">
 
   <!-- Theme & Favicons -->
   <meta name="theme-color" content="#f5f5f7">
@@ -57,6 +60,56 @@
           "@type": "SpeakableSpecification",
           "cssSelector": ["h1", "meta[name='description']"]
         },
+        "knowsAbout": [
+          {
+            "@type": "Thing",
+            "name": "Invoice",
+            "sameAs": [
+              "https://en.wikipedia.org/wiki/Invoice",
+              "https://www.wikidata.org/wiki/Q190581"
+            ]
+          },
+          {
+            "@type": "Thing",
+            "name": "Receipt",
+            "sameAs": [
+              "https://en.wikipedia.org/wiki/Receipt",
+              "https://www.wikidata.org/wiki/Q330190"
+            ]
+          },
+          {
+            "@type": "Thing",
+            "name": "Non-disclosure agreement",
+            "sameAs": [
+              "https://en.wikipedia.org/wiki/Non-disclosure_agreement",
+              "https://www.wikidata.org/wiki/Q1053818"
+            ]
+          },
+          {
+            "@type": "Thing",
+            "name": "Lease",
+            "sameAs": [
+              "https://en.wikipedia.org/wiki/Lease",
+              "https://www.wikidata.org/wiki/Q716894"
+            ]
+          },
+          {
+            "@type": "Thing",
+            "name": "PDF",
+            "sameAs": [
+              "https://en.wikipedia.org/wiki/PDF",
+              "https://www.wikidata.org/wiki/Q42332"
+            ]
+          },
+          {
+            "@type": "Thing",
+            "name": "Model Context Protocol",
+            "sameAs": [
+              "https://en.wikipedia.org/wiki/Model_Context_Protocol",
+              "https://www.wikidata.org/wiki/Q133436854"
+            ]
+          }
+        ],
         "offers": [
           {
             "@type": "Offer",
@@ -81,8 +134,7 @@
           }
         ],
         "author": {
-          "@type": "Person",
-          "name": "Daniel Hallman"
+          "@id": "https://pressmark.dev/#founder"
         }
       },
       {
@@ -90,10 +142,51 @@
         "@id": "https://pressmark.dev/#organization",
         "name": "Pressmark Studio",
         "url": "https://pressmark.dev/",
-        "image": "https://pressmark.dev/assets/hero.jpg",
+        "image": "https://pressmark.dev/assets/pressmark-og-1200x630.png",
         "email": "support@pressmark.dev",
         "areaServed": "Worldwide",
+        "founder": {
+          "@id": "https://pressmark.dev/#founder"
+        },
+        "sameAs": [
+          "https://mooshworks.com/",
+          "https://github.com/mooshee/pressmark",
+          "https://www.linkedin.com/company/mooshworks/",
+          "https://www.youtube.com/channel/UCTyt2ydOqCp0IyqEM3DtmIg",
+          "https://www.facebook.com/mooshworks/",
+          "https://www.goodfirms.co/company/moosh-works"
+        ],
         "description": "High-performance vector PDF document engine for invoices, estimates, receipts, commercial leases, and legal agreements."
+      },
+      {
+        "@type": "Person",
+        "@id": "https://pressmark.dev/#founder",
+        "name": "Daniel Hallman",
+        "jobTitle": "Founder and Principal Software Engineer",
+        "worksFor": {
+          "@id": "https://pressmark.dev/#organization"
+        },
+        "knowsAbout": [
+          "Rust",
+          "Typst",
+          "Vector PDF synthesis",
+          "Model Context Protocol"
+        ],
+        "sameAs": [
+          "https://danielhallman.com/",
+          "https://www.linkedin.com/in/dhallman/",
+          "https://github.com/mooshee",
+          "https://x.com/daniel_hallman"
+        ]
+      },
+      {
+        "@type": "VideoObject",
+        "name": "Pressmark Studio Document & PDF Walkthrough",
+        "description": "Four-step walkthrough of Pressmark templates, live 144-PPI preview, Stripe QR PDF export, and Model Context Protocol integration.",
+        "thumbnailUrl": "https://pressmark.dev/assets/pressmark-og-1200x630.png",
+        "contentUrl": "https://pressmark.dev/assets/pressmark-walkthrough.mp4",
+        "uploadDate": "2026-11-29T00:00:00Z",
+        "duration": "PT16S"
       },
       {
         "@type": "FAQPage",
@@ -135,7 +228,7 @@
   <header class="navbar" id="topNavbar">
     <div class="nav-brand">
       <button type="button" class="mobile-nav-toggle" id="btnMobileNavToggle" aria-label="Toggle Navigation Menu">☰</button>
-      <img src="/assets/icon.svg" alt="Pressmark Logo" class="nav-logo">
+      <img src="/assets/icon.svg" alt="" aria-hidden="true" class="nav-logo">
       <div class="brand-text-group">
         <h1 class="brand-text">Pressmark</h1>
         <span class="brand-pill">Document studio</span>
@@ -1702,7 +1795,44 @@
         <button type="button" class="btn btn-secondary mobile-only-preview-btn" id="btnMobileQuickPreview">Preview</button>
         <button type="button" class="btn btn-primary" id="btnWorkflowNext">Continue to details</button>
       </footer>
-      <div class="studio-help"><a href="/templates">Templates</a><a href="/calculators">Calculators</a><a href="/pricing">Pricing</a><a href="/privacy" target="_blank" rel="noopener">Privacy</a><a href="/terms" target="_blank" rel="noopener">Terms</a><a href="/docs" target="_blank" rel="noopener">Docs</a><a href="https://mooshworks.com/">Moosh Works</a></div>
+      <div class="studio-help"><a href="/sitemap">Sitemap</a><a href="/guides">Guides</a><a href="/templates">Templates</a><a href="/calculators">Calculators</a><a href="/pricing">Pricing</a><a href="/privacy" target="_blank" rel="noopener">Privacy</a><a href="/terms" target="_blank" rel="noopener">Terms</a><a href="/docs" target="_blank" rel="noopener">Docs</a><a href="https://mooshworks.com/">Moosh Works</a></div>
+      <section class="studio-overview" aria-label="Pressmark overview">
+        <h2>Vector PDF Invoices, Leases &amp; Agreements</h2>
+        <p>Pressmark compiles <strong>57 document archetypes</strong>—including tax invoices, estimates, paid receipts, NDAs, contractor agreements, and commercial NNN leases—through a <strong>Typst vector PDF engine</strong> with 144-PPI live previews.</p>
+        <h3>Included Document Capabilities</h3>
+        <p>Add <strong>Stripe payment link QR codes</strong> directly to invoices, send 30-day <strong>shareable e-sign links</strong>, or convert estimates into invoices and paid receipts in one click.</p>
+        <img src="/assets/pressmark-og-1200x630.png" alt="Pressmark vector PDF invoice, NDA, and 50-state lease studio card" width="1200" height="630" loading="lazy" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--border-color);">
+        <h2>50-State Statutory Leases &amp; Calculators</h2>
+        <p>Every state residential lease and landlord notice applies <strong>50-state plus DC statutory lease rules</strong> covering deposit limits, return deadlines, pay-or-quit notices, and mandatory disclosures. Check numbers before exporting with the <a href="/calculators">deposit, rent increase, NNN, and late-fee calculators</a> or read the <a href="/guides">step-by-step document guides</a>.</p>
+        <h2>REST API &amp; Streamable HTTP MCP</h2>
+        <p>Connect Claude, Cursor, or custom backend services to Pressmark's <strong>Streamable HTTP MCP server</strong> at <code>https://pressmark.dev/mcp</code> or call <code>POST /api/v1/generate?format=pdf</code> with zero setup keys.</p>
+        <h3>Document Walkthrough Video</h3>
+        <video controls preload="metadata" poster="/assets/pressmark-og-1200x630.png" width="960" height="504" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--border-color);">
+          <source src="/assets/pressmark-walkthrough.mp4" type="video/mp4">
+          <track kind="captions" src="/assets/pressmark-walkthrough.vtt" srclang="en" label="English" default>
+        </video>
+        <details class="workspace-options">
+          <summary>Walkthrough transcript</summary>
+          <p>Step 1: Choose from 57 business, legal, and 50-state statutory real estate templates. Step 2: Enter party details, line items, and state rules while Typst compiles a live 144-PPI preview. Step 3: Download a vector PDF, embed a Stripe payment QR code, or copy a 30-day shareable e-sign link. Step 4: Generate documents from REST or connect AI agents to https://pressmark.dev/mcp with zero API keys.</p>
+        </details>
+      </section>
+      <footer class="studio-site-footer" aria-label="Site directory and social links">
+        <a href="/sitemap">HTML Sitemap</a>
+        <a href="/sitemap.xml">XML Sitemap</a>
+        <a href="/guides">Guides</a>
+        <a href="/templates">57 Templates</a>
+        <a href="/calculators">Calculators</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/docs">API &amp; MCP</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <a href="/feedback">Feedback</a>
+        <a href="https://www.linkedin.com/company/mooshworks/" rel="noopener">LinkedIn</a>
+        <a href="https://www.youtube.com/channel/UCTyt2ydOqCp0IyqEM3DtmIg" rel="noopener">YouTube</a>
+        <a href="https://github.com/mooshee/pressmark" rel="noopener">GitHub</a>
+        <a href="https://www.facebook.com/mooshworks/" rel="noopener">Facebook</a>
+        <a href="https://x.com/daniel_hallman" rel="noopener">X</a>
+      </footer>
     </aside>
 
     <!-- RIGHT LIVE PREVIEW PANE -->
@@ -1747,7 +1877,7 @@
             <div class="page-number-tag" id="pageNumberTag0">Page 1</div>
             <div class="preview-stage-buffer">
               <div class="preview-placeholder" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-              <img id="previewImg" class="preview-doc-image preview-layer-current" src="" alt="Live Document Preview">
+              <img id="previewImg" class="preview-doc-image preview-layer-current" src="" alt="Live rendered vector PDF document page preview">
             </div>
             <div id="previewInteractiveOverlay" class="preview-interactive-overlay"></div>
           </div>
@@ -1947,8 +2077,9 @@
           <div class="auth-card-body">
             <h3 class="auth-card-title">Sign in with Email</h3>
             <p class="auth-card-desc">Sync your templates and unlock watermarks across devices with your email account.</p>
-            <form id="formEmailAuth" onsubmit="return false;" class="auth-email-form">
+            <form id="formEmailAuth" onsubmit="return false;" class="auth-email-form" data-guard="form-spam-guard">
               <input type="email" id="inputAuthEmail" class="form-input" placeholder="name@company.com" required autocomplete="email">
+              <input type="text" name="website_url_hp" class="honeypot" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
               <p class="auth-card-desc">Signing in can add your email to Pressmark's customer records and start automated follow-up. <a href="/privacy" target="_blank" rel="noopener">Privacy details</a>.</p>
               <button type="submit" class="btn btn-primary btn-block" id="btnSubmitEmailAuth" style="margin-top: 8px;">Continue with Email</button>
             </form>
