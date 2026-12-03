@@ -141,6 +141,8 @@ pub fn create_router(state: Arc<AppState>) -> Router {
         .route("/favicon.ico", get(handle_favicon))
         .route("/favicon.svg", get(handle_favicon))
         .route("/favicon.png", get(handle_favicon))
+        .route("/apple-touch-icon.png", get(crate::seo_pages::handle_icon_512_png))
+        .route("/apple-touch-icon-precomposed.png", get(crate::seo_pages::handle_icon_512_png))
         .route("/privacy", get(crate::seo_pages::handle_privacy))
         .route("/privacy-policy", get(|| async { Redirect::permanent("/privacy") }))
         .route("/privacy-policy/", get(|| async { Redirect::permanent("/privacy") }))
@@ -180,6 +182,8 @@ pub fn create_router(state: Arc<AppState>) -> Router {
         .route("/api/v1/version", get(handle_health))
         .route("/ready", get(handle_ready).post(handle_ready))
         .route("/openapi.json", get(handle_openapi))
+        .route("/mcp/openapi.json", get(handle_openapi))
+        .route("/api/v1/mcp/openapi.json", get(handle_openapi))
         // Informational, Company & Docs Redirects
         .route("/about", get(|| async { Redirect::permanent("/") }))
         .route("/about-us", get(|| async { Redirect::permanent("/") }))
