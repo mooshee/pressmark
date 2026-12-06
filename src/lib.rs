@@ -17,6 +17,7 @@ pub mod models;
 pub mod openapi;
 pub mod pricing;
 pub mod rate_limit;
+pub mod seo_guides;
 pub mod seo_pages;
 pub mod server;
 pub mod server_discovery;

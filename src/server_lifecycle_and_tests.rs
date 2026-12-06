@@ -1234,6 +1234,10 @@ mod tests {
 
         for extra_disc_uri in [
             "/openapi.json",
+            "/mcp/openapi.json",
+            "/api/v1/mcp/openapi.json",
+            "/apple-touch-icon.png",
+            "/apple-touch-icon-precomposed.png",
             "/.well-known/ard.json",
             "/.well-known/ai-catalog.json",
             "/.well-known/x402",

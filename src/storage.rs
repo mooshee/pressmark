@@ -1034,6 +1034,8 @@ impl Storage {
             "aipoweredbot",
             "ai-powered.com",
             "appfinishers",
+            "apintegrity-probe",
+            "publicmcps.com",
         ];
         BOT_MARKERS.iter().any(|m| lower.contains(m))
     }
@@ -1548,6 +1550,8 @@ mod tests {
             "run.zero-MCP-Directory/0.1.0 (+https://run-zero.de/mcp-servers/about-checks)",
             "AgentWebCensusBot/0.1 (+https://jirizaloudek.github.io/agentwebcensus/about/)",
             "TheAgentForge-DriftMonitor/1.0 (+https://theagentforge.io/drift/monitor)",
+            "APIntegrity-Probe/1.0",
+            "Mozilla/5.0 (compatible; publicmcps.com logo fetch)",
         ] {
             assert_eq!(
                 Storage::classify_usage_actor(ua, None),

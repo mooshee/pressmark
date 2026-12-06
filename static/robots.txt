@@ -5,6 +5,8 @@ User-agent: *
 Allow: /
 Allow: /templates
 Allow: /calculators
+Allow: /guides
+Allow: /sitemap
 Allow: /pricing
 Allow: /docs
 Allow: /privacy

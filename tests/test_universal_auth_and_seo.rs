@@ -104,15 +104,15 @@ async fn test_html_head_seo_opengraph_and_breadcrumbs() {
     let html = String::from_utf8_lossy(&body_bytes);
 
     // Verify Title and Meta tags
-    assert!(html.contains("<title>Pressmark · Invoices, agreements and documents</title>"));
+    assert!(html.contains("<title>Pressmark — Vector PDF Invoice, Lease &amp; Agreement Studio</title>"));
     assert!(html.contains("<meta name=\"description\""));
     assert!(html.contains("Create invoices, agreements and business documents."));
     assert!(html.contains("<meta name=\"author\" content=\"Daniel Hallman\">"));
     assert!(html.contains("<link rel=\"canonical\" href=\"https://pressmark.dev/\">"));
 
     // Verify OpenGraph
-    assert!(html.contains("<meta property=\"og:title\" content=\"Pressmark · Invoices, agreements and documents\">"));
-    assert!(html.contains("<meta property=\"og:image\" content=\"https://pressmark.dev/assets/hero.jpg\">"));
+    assert!(html.contains("<meta property=\"og:title\" content=\"Pressmark — Vector PDF Invoice, Lease &amp; Agreement Studio\">"));
+    assert!(html.contains("<meta property=\"og:image\" content=\"https://pressmark.dev/assets/pressmark-og-1200x630.png\">"));
 
     // Verify Twitter Card
     assert!(html.contains("<meta name=\"twitter:card\" content=\"summary_large_image\">"));
@@ -120,6 +120,9 @@ async fn test_html_head_seo_opengraph_and_breadcrumbs() {
     // Verify JSON-LD Structured Data
     assert!(html.contains("\"@type\": \"WebApplication\""));
     assert!(html.contains("\"name\": \"Pressmark Document Studio\""));
+    assert!(html.contains("\"knowsAbout\""));
+    assert!(html.contains("\"@type\": \"Person\""));
+    assert!(html.contains("\"@type\": \"VideoObject\""));
 
     // Verify Studio Breadcrumbs & Mobile Navigation Trigger
     assert!(html.contains("id=\"studioBreadcrumbs\""));
@@ -1023,8 +1026,47 @@ async fn test_canonical_www_redirect_and_unconfigured_chatgpt_login_fallback() {
         assert_eq!(empty_res.status(), StatusCode::OK);
     }
 
-    // 7. Sitemap aliases (/sitemap, /sitemap/, /site-map, /site-map/, /sitemap_index.xml, /sitemap-index.xml) redirect 308 to /sitemap.xml
-    for alias in ["/sitemap", "/sitemap/", "/site-map", "/site-map/", "/sitemap_index.xml", "/sitemap-index.xml"] {
+    // 7. HTML /sitemap serves 200, /sitemap/ redirects 308 to /sitemap, and XML sitemap aliases redirect 308 to /sitemap.xml
+    let html_sm_res = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/sitemap")
+                .method("GET")
+                .header(header::HOST, "pressmark.dev")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(html_sm_res.status(), StatusCode::OK);
+    let html_sm_body = String::from_utf8(
+        axum::body::to_bytes(html_sm_res.into_body(), 2 * 1024 * 1024)
+            .await
+            .unwrap()
+            .to_vec(),
+    )
+    .unwrap();
+    assert!(html_sm_body.contains("<h1>Pressmark HTML Sitemap</h1>"));
+    assert!(html_sm_body.contains("/guides/security-deposit-return-letter"));
+    assert!(html_sm_body.contains("/templates/alabama-residential-lease"));
+
+    let sm_slash_res = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/sitemap/")
+                .method("GET")
+                .header(header::HOST, "pressmark.dev")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(sm_slash_res.status(), StatusCode::PERMANENT_REDIRECT);
+    assert_eq!(sm_slash_res.headers().get(header::LOCATION).unwrap(), "/sitemap");
+
+    for alias in ["/site-map", "/site-map/", "/sitemap_index.xml", "/sitemap-index.xml"] {
         let alias_req = Request::builder()
             .uri(alias)
             .method("GET")
@@ -1034,6 +1076,32 @@ async fn test_canonical_www_redirect_and_unconfigured_chatgpt_login_fallback() {
         let alias_res = app.clone().oneshot(alias_req).await.unwrap();
         assert_eq!(alias_res.status(), StatusCode::PERMANENT_REDIRECT);
         assert_eq!(alias_res.headers().get(header::LOCATION).unwrap(), "/sitemap.xml");
+    }
+
+    // 7b. Guides hub, individual guides, and embedded media assets return 200 OK
+    for uri in [
+        "/guides",
+        "/guides/security-deposit-return-letter",
+        "/guides/triple-net-nnn-lease-guide",
+        "/guides/non-disclosure-agreement-template",
+        "/guides/pdf-invoice-api-and-mcp-guide",
+        "/assets/pressmark-og-1200x630.png",
+        "/assets/pressmark-walkthrough.mp4",
+        "/assets/pressmark-walkthrough.vtt",
+    ] {
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri(uri)
+                    .method("GET")
+                    .header(header::HOST, "pressmark.dev")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::OK, "expected 200 for {uri}");
     }
 
     // 8. Newly discovered MCP directory crawlers and scanners classify as crawler_bot

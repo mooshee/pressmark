@@ -125,6 +125,18 @@ async fn origin_spam_and_unavailable_service_never_claim_receipt() {
         call(app.clone(), "/api/v1/feedback", spam).await.0,
         StatusCode::BAD_REQUEST
     );
+    let mut spam_hp = report();
+    spam_hp["website_url_hp"] = json!("https://spam.example");
+    assert_eq!(
+        call(app.clone(), "/api/v1/feedback", spam_hp).await.0,
+        StatusCode::BAD_REQUEST
+    );
+    let mut spam_fast = report();
+    spam_fast["submitted_after_ms"] = json!(50);
+    assert_eq!(
+        call(app.clone(), "/api/v1/feedback", spam_fast).await.0,
+        StatusCode::BAD_REQUEST
+    );
     assert!(seen.lock().unwrap().is_empty());
     task.abort();
     tokio::time::sleep(Duration::from_millis(10)).await;
