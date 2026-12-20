@@ -1,5 +1,7 @@
 # Pressmark
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-mooshee-pressmark-335a8dae/badge.svg)](https://www.tensorblock.co/mcp/servers/github-mooshee-pressmark-335a8dae)
+
 [![Rust](https://img.shields.io/badge/Rust-orange.svg)](https://www.rust-lang.org/)
 [![Pressmark package](https://img.shields.io/badge/Pressmark%20package-v1.4.0-blue.svg)](https://github.com/mooshee/pressmark/releases/tag/v1.4.0)
 [![Pressmark MCP server quality and maintenance on Glama](https://glama.ai/mcp/servers/mooshee/pressmark/badges/score.svg)](https://glama.ai/mcp/servers/mooshee/pressmark)
