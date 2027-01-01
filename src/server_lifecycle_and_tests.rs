@@ -1238,6 +1238,10 @@ mod tests {
             "/api/v1/mcp/openapi.json",
             "/apple-touch-icon.png",
             "/apple-touch-icon-precomposed.png",
+            "/llms.txt",
+            "/llms-full.txt",
+            "/catalog.json",
+            "/api/v1/diagnostics",
             "/.well-known/ard.json",
             "/.well-known/ai-catalog.json",
             "/.well-known/x402",
@@ -1328,5 +1332,68 @@ mod tests {
                 );
             }
         }
+
+        // 7. Verify /catalog.json and /api/v1/diagnostics expose real metadata without secrets.
+        let catalog_res = router
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/catalog.json")
+                    .method("GET")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(catalog_res.status(), StatusCode::OK);
+        let catalog_bytes = axum::body::to_bytes(catalog_res.into_body(), 2 * 1024 * 1024)
+            .await
+            .unwrap();
+        let catalog_json: serde_json::Value = serde_json::from_slice(&catalog_bytes).unwrap();
+        assert_eq!(catalog_json["service"], "pressmark");
+        assert_eq!(catalog_json["version"], env!("CARGO_PKG_VERSION"));
+        assert_eq!(
+            catalog_json["templates_count"].as_u64().unwrap() as usize,
+            DocumentType::all().len()
+        );
+        assert_eq!(
+            catalog_json["templates"].as_array().unwrap().len(),
+            DocumentType::all().len()
+        );
+        assert_eq!(
+            catalog_json["mcp"]["tools_sha256"],
+            McpHandler::tools_sha256()
+        );
+
+        let diag_res = router
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/api/v1/diagnostics")
+                    .method("GET")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(diag_res.status(), StatusCode::OK);
+        assert_eq!(
+            diag_res.headers().get(header::CACHE_CONTROL).unwrap(),
+            "no-store"
+        );
+        let diag_bytes = axum::body::to_bytes(diag_res.into_body(), 1024 * 1024)
+            .await
+            .unwrap();
+        let diag_json: serde_json::Value = serde_json::from_slice(&diag_bytes).unwrap();
+        assert_eq!(diag_json["service"], "pressmark");
+        assert_eq!(diag_json["version"], env!("CARGO_PKG_VERSION"));
+        assert_eq!(diag_json["os"], std::env::consts::OS);
+        assert_eq!(diag_json["arch"], std::env::consts::ARCH);
+        assert_eq!(diag_json["runtime"]["sqlite_ok"], true);
+        assert_eq!(
+            diag_json["runtime"]["archetypes_count"].as_u64().unwrap() as usize,
+            DocumentType::all().len()
+        );
+        assert!(diag_json.get("env").is_none());
     }
 }

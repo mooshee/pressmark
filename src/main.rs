@@ -7,8 +7,32 @@ use pressmark::server::{create_router, AppState};
 use std::sync::Arc;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+#[cfg(all(target_os = "linux", target_env = "gnu"))]
+fn bound_heap() {
+    if std::env::var_os("MALLOC_ARENA_MAX").is_some()
+        || std::env::var_os("GLIBC_TUNABLES").is_some()
+    {
+        return;
+    }
+    // SAFETY: Called once at process startup before Tokio spawns worker threads.
+    unsafe {
+        let _ = libc::mallopt(libc::M_ARENA_MAX, 2);
+        let _ = libc::mallopt(libc::M_MMAP_THRESHOLD, 1 << 20);
+    }
+}
+
+#[cfg(not(all(target_os = "linux", target_env = "gnu")))]
+fn bound_heap() {}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    bound_heap();
+    tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()?
+        .block_on(async_main())
+}
+
+async fn async_main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().collect();
     if args.iter().any(|a| a == "--help" || a == "-h") {
         println!("Pressmark - High-Performance Vector Document Engine");

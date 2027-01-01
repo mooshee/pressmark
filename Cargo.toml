@@ -32,7 +32,22 @@ hmac = "0.12"
 hex = "0.4"
 subtle = "2.6"
 qrcode = { version = "0.14", default-features = false, features = ["svg"] }
-rusqlite = { version = "0.31", features = ["bundled"] }
+rusqlite = { version = "0.44", default-features = false, features = ["bundled", "cache"] }
 dotenvy = "0.15"
 
+[target.'cfg(all(target_os = "linux", target_env = "gnu"))'.dependencies]
+libc = "0.2"
+
 [dev-dependencies]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+
+[profile.dev.package.libsqlite3-sys]
+opt-level = 3
+
+[profile.dev.package.rusqlite]
+opt-level = 2
