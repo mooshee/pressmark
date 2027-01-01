@@ -487,6 +487,108 @@ pub async fn handle_setup_check(State(state): State<Arc<AppState>>) -> impl Into
     (StatusCode::OK, Json(report))
 }
 
+pub async fn handle_catalog_json(State(state): State<Arc<AppState>>) -> impl IntoResponse {
+    let base = state.base_url.trim_end_matches('/');
+    let templates: Vec<serde_json::Value> = DocumentType::all()
+        .iter()
+        .map(|dt| {
+            let (seo_title, seo_description) = dt.seo_metadata();
+            serde_json::json!({
+                "doc_type": dt.as_str(),
+                "slug": dt.url_slug(),
+                "display_title": dt.display_title(),
+                "default_number_prefix": dt.default_number_prefix(),
+                "seo_title": seo_title,
+                "seo_description": seo_description,
+                "url": format!("{base}/templates/{}", dt.url_slug()),
+            })
+        })
+        .collect();
+    let mcp_tools_raw = McpHandler::get_tools();
+    let mcp_tools: Vec<serde_json::Value> = mcp_tools_raw
+        .as_array()
+        .map(|arr| {
+            arr.iter()
+                .map(|tool| {
+                    serde_json::json!({
+                        "name": tool.get("name").cloned().unwrap_or(serde_json::Value::Null),
+                        "description": tool.get("description").cloned().unwrap_or(serde_json::Value::Null),
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let states_count = crate::state_laws::all_state_lease_profiles().len();
+    let municipalities_count = crate::state_laws::all_municipal_sub_profiles().len();
+
+    (
+        StatusCode::OK,
+        Json(serde_json::json!({
+            "service": "pressmark",
+            "name": "Pressmark",
+            "version": env!("CARGO_PKG_VERSION"),
+            "base_url": base,
+            "discovery": {
+                "llms_txt": format!("{base}/llms.txt"),
+                "llms_full_txt": format!("{base}/llms-full.txt"),
+                "openapi": format!("{base}/api/v1/openapi.json"),
+                "mcp": format!("{base}/mcp"),
+                "mcp_tools": format!("{base}/api/v1/mcp/tools.json"),
+                "diagnostics": format!("{base}/api/v1/diagnostics"),
+                "health": format!("{base}/healthz"),
+                "templates_api": format!("{base}/api/v1/templates"),
+                "states_api": format!("{base}/api/v1/states"),
+                "pricing_api": format!("{base}/api/v1/pricing"),
+            },
+            "mcp": {
+                "server_version": crate::mcp::MCP_SERVER_VERSION,
+                "supported_protocols": crate::mcp::SUPPORTED_MCP_PROTOCOLS,
+                "tools_count": mcp_tools.len(),
+                "tools_sha256": McpHandler::tools_sha256(),
+                "tools": mcp_tools,
+            },
+            "statutory_coverage": {
+                "states_count": states_count,
+                "municipalities_count": municipalities_count,
+            },
+            "templates_count": templates.len(),
+            "templates": templates,
+        })),
+    )
+}
+
+pub async fn handle_diagnostics(State(state): State<Arc<AppState>>) -> impl IntoResponse {
+    let typst_available = crate::engine::find_typst_executable().is_some();
+    let sqlite_ok = state.storage.check_ready().is_ok();
+    let tools_count = McpHandler::get_tools()
+        .as_array()
+        .map(|arr| arr.len())
+        .unwrap_or(0);
+    let healthy = typst_available && sqlite_ok;
+
+    (
+        StatusCode::OK,
+        [(header::CACHE_CONTROL, "no-store")],
+        Json(serde_json::json!({
+            "service": "pressmark",
+            "status": if healthy { "healthy" } else { "degraded" },
+            "version": env!("CARGO_PKG_VERSION"),
+            "mcp_version": crate::mcp::MCP_SERVER_VERSION,
+            "os": std::env::consts::OS,
+            "arch": std::env::consts::ARCH,
+            "target_family": std::env::consts::FAMILY,
+            "runtime": {
+                "typst_available": typst_available,
+                "sqlite_ok": sqlite_ok,
+                "archetypes_count": DocumentType::all().len(),
+                "mcp_tools_count": tools_count,
+                "mcp_tools_sha256": McpHandler::tools_sha256(),
+                "glibc_mallopt_compiled": cfg!(all(target_os = "linux", target_env = "gnu")),
+            }
+        })),
+    )
+}
+
 /// Permanently redirects `www.pressmark.dev` GET/HEAD requests to the canonical apex host `pressmark.dev`.
 /// Non-idempotent requests (e.g. `POST /mcp`) pass through directly so MCP clients do not lose POST bodies on 301 redirects.
 pub async fn canonical_host_redirect_middleware(

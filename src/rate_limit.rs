@@ -183,6 +183,8 @@ pub async fn rate_limit_middleware(
         || path == "/sitemap-index.xml"
         || path == "/llms.txt"
         || path == "/llms-full.txt"
+        || path == "/catalog.json"
+        || path == "/api/v1/diagnostics"
         || path == "/ai.txt"
         || path == "/agents.txt"
         || path == "/favicon.ico"

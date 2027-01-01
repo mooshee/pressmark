@@ -932,6 +932,8 @@ pub async fn handle_llms_txt() -> impl IntoResponse {
         "- [Pricing & Unlock Passes](https://pressmark.dev/pricing): Free community tier, $2.99 Single Document Pass, $9.99 5-Document Pack, and $15/mo Solo Pro.".to_string(),
         "- [Developer & MCP Docs](https://pressmark.dev/docs): Connection snippets for Claude Code, Cursor, VS Code, Gemini CLI, and REST clients.".to_string(),
         "- [Full LLM Corpus](https://pressmark.dev/llms-full.txt): Complete 57-archetype catalog and MCP tool documentation.".to_string(),
+        "- [Machine-Readable Catalog](https://pressmark.dev/catalog.json): JSON index of all 57 document archetypes, statutory coverage, and MCP endpoints.".to_string(),
+        "- [Runtime Diagnostics](https://pressmark.dev/api/v1/diagnostics): Sanitized read-only service version, platform, and runtime health metadata.".to_string(),
         "".to_string(),
         "## Interactive Document Templates (57 Archetypes)".to_string(),
     ];
