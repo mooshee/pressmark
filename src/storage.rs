@@ -1036,6 +1036,10 @@ impl Storage {
             "appfinishers",
             "apintegrity-probe",
             "publicmcps.com",
+            "mcpsee-observatory",
+            "mcpsee.com",
+            "synthfide-agent-score",
+            "synthfide.com",
         ];
         BOT_MARKERS.iter().any(|m| lower.contains(m))
     }
@@ -1552,6 +1556,8 @@ mod tests {
             "TheAgentForge-DriftMonitor/1.0 (+https://theagentforge.io/drift/monitor)",
             "APIntegrity-Probe/1.0",
             "Mozilla/5.0 (compatible; publicmcps.com logo fetch)",
+            "mcpsee-observatory/0.1.0 (+https://mcpsee.com)",
+            "synthfide-agent-score/1 (+https://synthfide.com)",
         ] {
             assert_eq!(
                 Storage::classify_usage_actor(ua, None),

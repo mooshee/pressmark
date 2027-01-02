@@ -65,6 +65,42 @@ pub async fn handle_traffic_advice() -> impl IntoResponse {
     )
 }
 
+pub async fn handle_api_catalog() -> impl IntoResponse {
+    let body = serde_json::json!({
+        "linkset": [
+            {
+                "anchor": "https://pressmark.dev/api/v1",
+                "service-desc": [
+                    {
+                        "href": "https://pressmark.dev/openapi.json",
+                        "type": "application/openapi+json"
+                    }
+                ],
+                "service-doc": [
+                    {
+                        "href": "https://pressmark.dev/llms.txt",
+                        "type": "text/plain"
+                    }
+                ],
+                "status": [
+                    {
+                        "href": "https://pressmark.dev/health",
+                        "type": "application/json"
+                    }
+                ]
+            }
+        ]
+    });
+    (
+        StatusCode::OK,
+        [
+            (header::CONTENT_TYPE, "application/linkset+json; charset=utf-8"),
+            (header::ACCESS_CONTROL_ALLOW_ORIGIN, "*"),
+        ],
+        body.to_string(),
+    )
+}
+
 pub async fn handle_x402_discovery() -> impl IntoResponse {
     (
         StatusCode::OK,

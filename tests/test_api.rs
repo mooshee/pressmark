@@ -1283,6 +1283,9 @@ async fn test_setup_check_checkout_entitlement_and_discovery_routes() {
         "/demo",
         "/favicon.ico",
         "/.well-known/mcp/server-card.json",
+        "/.well-known/mcp/server.json",
+        "/.well-known/mcp-server",
+        "/.well-known/api-catalog",
         "/.well-known/agent-card.json",
         "/.well-known/agent.json",
     ] {
